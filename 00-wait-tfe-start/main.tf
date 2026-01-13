@@ -14,8 +14,7 @@ terraform {
   }
 }
 
-
-# Use local file resource to create the health check  bash script
+# Use local file resource to create the health check bash script
 resource "local_file" "check_check_script" {
   filename = "./tfe_health_check.sh"
   content  = <<-EOT
@@ -76,24 +75,32 @@ resource "local_file" "clean_up_script" {
 
     cd ./02-tfe-org-ws
     terraform destroy --auto-approve
-    sleep 3
+    sleep 15
+    rm -rf .terraform*
     rm -rf terraform.tfstate
     rm -rf terraform.tfstate.backup
+    cd ..
 
     cd ./01-create-initial-admin
     terraform destroy --auto-approve
-    sleep 3
+    sleep 15
+    rm -rf .terraform*
     rm -rf terraform.tfstate
     rm -rf terraform.tfstate.backup
+    cd ..
 
     cd ./00-wait-tfe-start
     terraform destroy --auto-approve
-    sleep 3
+    echo "waiting terraform destroy to delete tfstate file"
+    sleep 15
+    rm -rf .terraform*
     rm -rf terraform.tfstate
     rm -rf terraform.tfstate.backup
-
+    rm -rf tfe_health_check.sh
     cd ..
+    
     terraform destroy --auto-approve
+    rm -rf payload.json
     rm -rf 03-example-cli-driven-ws
     rm -f clean_up.sh
   EOT

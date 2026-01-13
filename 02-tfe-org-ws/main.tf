@@ -14,6 +14,16 @@ data "terraform_remote_state" "admin_token" {
   }
 }
 
+data "aws_instances" "asg_instances" {
+  instance_tags = {
+    "aws:autoscaling:groupName" = data.terraform_remote_state.tfe-infra.outputs.autoscaling_group_name
+  }
+}
+
+provider "aws" {
+  region = data.terraform_remote_state.tfe-infra.outputs.aws_region
+}
+
 terraform {
   required_providers {
     tfe = {
@@ -59,4 +69,12 @@ output "tfe_admin_password" {
 
 output "terraform_login" {
   value = "terraform login ${data.terraform_remote_state.tfe-infra.outputs.tfe_hostname}"
+}
+
+output "asg_instances" {
+  value = data.aws_instances.asg_instances.ids
+}
+
+output "asg_instances_ssm_connect" {
+  value = join("\n", [for id in data.aws_instances.asg_instances.ids : "aws ssm start-session --target ${id} --region ${data.terraform_remote_state.tfe-infra.outputs.aws_region}"])
 }

@@ -1,12 +1,23 @@
+
+# admin https to be used for 
+# https://developer.hashicorp.com/terraform/enterprise/api-docs/ping#port-configuration
 locals {
   target_group_ports = {
     http = {
-      port     = 80,
-      protocol = "HTTP"
+      port              = 80,
+      protocol          = "HTTP",
+      health_check_port = "traffic-port"
     }
     https = {
-      port = 443,
-    protocol = "HTTPS" }
+      port              = 443,
+      protocol          = "HTTPS",
+      health_check_port = "traffic-port"
+    }
+    admin-https = {
+      port     = var.tfe_admin_https_port,
+      protocol = "HTTPS"
+      health_check_port = var.tfe_admin_https_port
+    }
   }
 }
 
@@ -27,7 +38,7 @@ resource "aws_lb_target_group" "tfe_tg" {
     timeout             = 5
     interval            = 30
     matcher             = "200"
-    port                = "traffic-port"
+    port                = each.value.health_check_port
     protocol            = each.value.protocol
   }
 
@@ -40,7 +51,7 @@ resource "aws_lb_listener" "tfe_listener" {
   port              = each.value.port
   protocol          = each.value.protocol
 
-  certificate_arn = each.key == "https" ? aws_acm_certificate.acm_cert.arn : null
+  certificate_arn = each.value.protocol == "HTTPS" ? aws_acm_certificate.acm_cert.arn : null
 
   default_action {
     type             = "forward"
@@ -68,9 +79,9 @@ resource "aws_lb" "tfe_load_balancer" {
 resource "aws_autoscaling_group" "tfe_aa" {
   vpc_zone_identifier = data.aws_subnets.default-vpc-subnets.ids
 
-  desired_capacity = 1
+  desired_capacity = 2
   max_size         = 3
-  min_size         = 1
+  min_size         = 2
 
   target_group_arns = [
     for target_group in aws_lb_target_group.tfe_tg : target_group.arn

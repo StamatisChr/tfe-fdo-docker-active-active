@@ -7,7 +7,7 @@ variable "aws_region" {
 variable "tfe_instance_class" {
   description = "The ec2 instance type for TFE"
   type        = string
-  default     = "t3.xlarge"
+  default     = "m5.xlarge"
 }
 
 variable "db_instance_class" {
@@ -42,6 +42,12 @@ variable "tfe_https_port" {
   description = "TFE container https port"
   type        = number
   default     = 443
+}
+
+variable "tfe_admin_https_port" {
+  description = "TFE container admin https port"
+  type        = number
+  default     = 8446
 }
 
 variable "tfe_encryption_password" {

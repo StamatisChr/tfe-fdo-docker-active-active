@@ -49,3 +49,7 @@ output "tfe_org_name" {
 output "tfe_workspace_name" {
   value = var.tfe_workspace_name
 }
+
+output "autoscaling_group_name" {
+  value = aws_autoscaling_group.tfe_aa.name
+}

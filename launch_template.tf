@@ -11,6 +11,7 @@ data "cloudinit_config" "tfe_user_data" {
       tfe_hostname                   = "${random_pet.hostname_suffix.id}.${var.hosted_zone_name}"
       tfe_http_port                  = var.tfe_http_port
       tfe_https_port                 = var.tfe_https_port
+      tfe_admin_https_port           = var.tfe_admin_https_port
       tfe_encryption_password        = var.tfe_encryption_password
       tfe_host_path_to_certificates  = var.tfe_host_path_to_certificates
       cert                           = var.lets_encrypt_cert

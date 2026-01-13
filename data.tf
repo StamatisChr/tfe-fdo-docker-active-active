@@ -18,6 +18,13 @@ data "aws_ami" "ubuntu_2404" {
   }
 }
 
+data "aws_rds_engine_version" "postgresql_14" {
+  engine                 = "postgres"
+  version                = "14"
+  latest                 = true
+  parameter_group_family = "postgres14"
+}
+
 data "aws_vpc" "default" {
   default = true
 }

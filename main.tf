@@ -31,6 +31,14 @@ resource "aws_vpc_security_group_ingress_rule" "port_443_https" {
   to_port           = 443
 }
 
+resource "aws_vpc_security_group_ingress_rule" "port_admin_https" {
+  security_group_id = aws_security_group.tfe_sg.id
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = var.tfe_admin_https_port
+  ip_protocol       = "tcp"
+  to_port           = var.tfe_admin_https_port
+}
+
 resource "aws_vpc_security_group_ingress_rule" "port_80_http" {
   security_group_id = aws_security_group.tfe_sg.id
   cidr_ipv4         = "0.0.0.0/0"
@@ -55,6 +63,13 @@ resource "aws_vpc_security_group_ingress_rule" "port_8201_vault" {
   to_port           = 8201
 }
 
+resource "aws_vpc_security_group_ingress_rule" "port_9090_9091_metrics" {
+  security_group_id = aws_security_group.tfe_sg.id
+  cidr_ipv4         = data.aws_vpc.default.cidr_block
+  from_port         = 9090
+  ip_protocol       = "tcp"
+  to_port           = 9091
+}
 
 resource "aws_vpc_security_group_ingress_rule" "port_5432_postgres" {
   security_group_id = aws_security_group.tfe_sg.id
@@ -145,7 +160,7 @@ resource "aws_route53_record" "tfe" {
 resource "aws_db_instance" "tfe_postgres" {
   identifier             = "tfe-p-${random_pet.hostname_suffix.id}"
   engine                 = "postgres"
-  engine_version         = "14.17"
+  engine_version         = data.aws_rds_engine_version.postgresql_14.version
   instance_class         = var.db_instance_class
   allocated_storage      = 50
   storage_type           = "gp3"
