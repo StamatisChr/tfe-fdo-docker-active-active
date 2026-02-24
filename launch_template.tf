@@ -32,7 +32,7 @@ data "cloudinit_config" "tfe_user_data" {
 # launch template for TFE instances
 resource "aws_launch_template" "tfe_launch_template" {
   name_prefix   = "tfe-${random_pet.hostname_suffix.id}"
-  image_id      = data.aws_ami.ubuntu_2404.id
+  image_id      = data.aws_ami.hc-base-ubuntu-2404["amd64"].id
   instance_type = var.tfe_instance_class
   ebs_optimized = true
 
